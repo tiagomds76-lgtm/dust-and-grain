@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2f4a1c"><meta name="robots" content="noindex">
+<title>Fazendinha</title>
+<style>
+@font-face{font-family:Gummy;src:url(tela/letra.woff2);font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+:root{--h:1vh;--e:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px);--tinta:#4a2a10}
+html,body{margin:0;height:100%;overflow:hidden;background:#2f4a1c;touch-action:none;overscroll-behavior:none;font-family:Gummy,system-ui,sans-serif;color:#fff3d9}
+#fundo{position:fixed;inset:-4vh;background:url(tela/fundo.webp) center/cover;filter:blur(1.6vh) brightness(.5) saturate(.85)}
+#canvas{position:fixed;display:block;outline:0;left:0;top:0}
+/* ---- controles */
+#mao{position:fixed;inset:0;pointer-events:none;display:none}
+.toque #mao{display:block}
+.b{position:absolute;pointer-events:auto;touch-action:none;width:calc(16*var(--h));height:calc(16*var(--h));background:url(tela/botao.webp) center/100% 100%;opacity:.94;transition:transform .09s,opacity .2s;display:flex;align-items:center;justify-content:center}
+.b[hidden]{display:none}
+.b i{width:62%;height:62%;background:url(tela/icones.webp);background-size:600% 5000%;filter:drop-shadow(0 .3vh .2vh #0004)}
+.b b{position:absolute;right:4%;bottom:2%;font-size:calc(4.2*var(--h));line-height:1;color:#fff;-webkit-text-stroke:calc(1*var(--h)) var(--tinta);paint-order:stroke fill}
+.b.on{background-image:url(tela/botao_on.webp);filter:drop-shadow(0 0 calc(1.6*var(--h)) #ffd95e)}
+.b.baixo{transform:scale(.87);filter:brightness(1.12)}
+#b0{width:calc(27*var(--h));height:calc(27*var(--h));right:calc(2.5*var(--h) + var(--d));bottom:calc(3.5*var(--h))}
+#b0:not(.on) i{opacity:.6}
+#zona{position:absolute;pointer-events:auto;touch-action:none;left:0;bottom:0;width:44%;height:66%}
+#base{position:absolute;width:calc(36*var(--h));height:calc(36*var(--h));margin:calc(-18*var(--h));background:url(tela/roda.webp) center/100% 100%;opacity:.72;pointer-events:none}
+#base::before{content:"";position:absolute;inset:11%;border-radius:50%;background:radial-gradient(#fff3d933,#2b180a55);z-index:-1}
+#base.corre{opacity:1;filter:drop-shadow(0 0 calc(1.4*var(--h)) #ffd95e)}
+#pino{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23%;background:url(tela/botao.webp) center/100% 100%}
+#cruz{position:absolute;pointer-events:none;left:calc(2*var(--h) + var(--e));bottom:calc(4*var(--h));width:calc(48*var(--h));height:calc(48*var(--h))}
+#cruz .b{width:36%;height:36%}
+.s{width:0;height:0;border:calc(2.6*var(--h)) solid transparent;border-top:0;border-bottom:calc(4.4*var(--h)) solid var(--tinta)}
+#cima{left:32%;top:0}#baixo{left:32%;bottom:0}#esq{left:0;top:32%}#dir{right:0;top:32%}
+#baixo .s{transform:rotate(180deg)}#esq .s{transform:rotate(-90deg)}#dir .s{transform:rotate(90deg)}
+#canto{position:absolute;left:calc(1.5*var(--h) + var(--e));top:calc(2*var(--h));display:flex;flex-direction:column;gap:calc(1.5*var(--h))}
+#canto .b{position:relative;width:calc(15*var(--h));height:calc(15*var(--h))}
+#canto.apertado{flex-direction:row;left:calc(31*var(--h) + var(--e))}
+#pausa::after{content:"";width:26%;height:34%;border:solid var(--tinta);border-width:0 calc(1.5*var(--h))}
+/* ---- folhas por cima */
+.capa{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#1a1006b8;touch-action:none}
+.capa.abre{display:flex}
+.papel{background:#fbf2df;color:var(--tinta);border:calc(1.3*var(--h)) solid #a8652b;outline:calc(.5*var(--h)) solid var(--tinta);border-radius:calc(6*var(--h));box-shadow:0 calc(1.5*var(--h)) calc(4*var(--h)) #0007;padding:calc(3.5*var(--h))}
+#grade{display:grid;grid-template-columns:repeat(6,calc(21*var(--h)));gap:calc(2*var(--h))}
+#grade div{height:calc(27*var(--h));border-radius:calc(4*var(--h));background:#f3e3c1;border:calc(.5*var(--h)) solid #d0a86c;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(3.9*var(--h));gap:calc(1*var(--h));text-align:center;line-height:1}
+#grade div:active{background:#ffd97a}
+#grade i{width:calc(14*var(--h));height:calc(14*var(--h));background:url(tela/icones.webp);background-size:600% 5000%}
+#texto{align-items:flex-start;padding-top:calc(5*var(--h))}
+#texto .papel{display:flex;flex-direction:column;gap:12px;padding:14px 18px;border-radius:18px;border-width:4px;width:min(88vw,430px);font-size:19px}
+#texto form{display:flex;gap:10px;margin:0}
+#texto input{flex:1;min-width:0;font:22px Gummy,sans-serif;color:var(--tinta);padding:8px 14px;border:3px solid #d0a86c;border-radius:13px;background:#fff;user-select:text;-webkit-user-select:text;outline:0}
+button{font:22px Gummy,sans-serif;color:#fff8e2;background:#a8491c;border:3px solid #5f2a0c;border-radius:14px;padding:8px 22px}
+#abre{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:9vh;background:url(tela/fundo.webp) center/cover;transition:opacity .5s;text-align:center}
+#abre p{margin:0 0 2vh;font-size:max(17px,4.4vh);text-shadow:0 2px 0 var(--tinta),0 0 9px #2c1607,0 0 4px #2c1607;max-width:86vw}
+#trilho{width:min(62vw,560px);height:26px;border-radius:14px;background:#6b4423;border:4px solid #fbf2df;outline:3px solid var(--tinta);overflow:hidden}
+#cheio{height:100%;width:0;background:linear-gradient(#9be06a,#57a733);border-radius:9px;transition:width .3s}
+#abre button{display:none;font-size:max(24px,6vh);padding:12px 46px;border-radius:22px;animation:pulsa 1.4s infinite ease-in-out}
+#abre.pronto #trilho{display:none}#abre.pronto button{display:block}
+@keyframes pulsa{50%{transform:scale(1.06)}}
+#gira{flex-direction:column;gap:22px;font-size:25px;text-align:center;background:#2f4a1cf5;z-index:9}
+#gira span{width:62px;height:108px;border:6px solid #fbf2df;border-radius:14px;animation:vira 2.4s infinite ease-in-out}
+@keyframes vira{0%,20%{transform:none}60%,100%{transform:rotate(90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#gira{display:flex}}
+</style>
+
+</head>
+<body>
+<div id="fundo"></div>
+<canvas id="canvas" width="1280" height="720" tabindex="0">Este navegador não consegue abrir o jogo.</canvas>
+<div id="mao">
+  <div id="zona"></div><div id="base"><div id="pino"></div></div>
+  <div id="cruz"><div class="b" id="cima"><u class="s"></u></div><div class="b" id="baixo"><u class="s"></u></div><div class="b" id="esq"><u class="s"></u></div><div class="b" id="dir"><u class="s"></u></div></div>
+  <div class="b" id="b0"><i></i><b></b></div><div class="b" id="b1"><i></i><b></b></div><div class="b" id="b2"><i></i><b></b></div><div class="b" id="b3"><i></i><b></b></div><div class="b" id="b4"><i></i><b></b></div>
+  <div id="canto"><div class="b" id="volta"><i></i></div><div class="b" id="folha"><i></i></div><div class="b" id="pausa"></div></div>
+</div>
+<div class="capa" id="mochila"><div class="papel" id="grade"></div></div>
+<div class="capa" id="texto"><div class="papel"><span id="rotulo"></span><form><input maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button>Pronto</button></form></div></div>
+<div id="abre"><p id="recado">Abrindo a porteira…</p><div id="trilho"><div id="cheio"></div></div><button>Jogar</button></div>
+<div class="capa" id="gira"><span></span>Vire o celular de lado para jogar</div>
+<script src="index.js"></script>
+<script>
+'use strict';
+const $=i=>document.getElementById(i), H=document.documentElement;
+/* ---------------- arquivos soltos: lugares, moradores e músicas baixados na hora em que aparecem (arte.gd) */
+const chegaram=new Map(), vindo=new Map();
+const fz=window.fz={
+  toque:/[?&]toque/.test(location.search)||(matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0),
+  chama(u){
+    if(chegaram.has(u)||vindo.has(u))return;
+    const tenta=n=>fetch('soltos/'+u).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).catch(e=>{if(n<=0)throw e;return new Promise(k=>setTimeout(k,900)).then(()=>tenta(n-1))});
+    vindo.set(u,tenta(4).then(b=>{chegaram.set(u,b)}).catch(e=>console.warn('não chegou',u,e)).finally(()=>vindo.delete(u)));
+  },
+  chegou(u){if(chegaram.has(u))return true;fz.chama(u);return false},
+  pega(u){                                  // o jogo precisa agora: usa o que já chegou ou espera
+    const b=chegaram.get(u); if(b){chegaram.delete(u);return new Uint8Array(b)}
+    for(let n=0;n<3;n++)try{
+      const x=new XMLHttpRequest(); x.open('GET','soltos/'+u,false); x.overrideMimeType('text/plain; charset=x-user-defined'); x.send();
+      if(x.status===200||x.status===206){const s=x.responseText,r=new Uint8Array(s.length);for(let i=0;i<s.length;i++)r[i]=s.charCodeAt(i)&255;return r}
+    }catch(e){console.warn('sem rede',u)}
+    return new Uint8Array(0);
+  },
+  /* ---- músicas: o navegador toca direto do arquivo. O volume passa pelo WebAudio porque o iPhone ignora audio.volume */
+  musica(id,o,p){
+    const f=faixas[id]||(faixas[id]={v:0});
+    if(o==='volume'){f.v=p;if(f.g)f.g.gain.setTargetAtTime(p,som.currentTime,.05);else if(f.a)f.a.volume=Math.min(1,p)}
+    else if(o==='toca'){
+      if(!f.a){f.a=new Audio();f.a.preload='auto'}
+      const u='soltos/'+p[0]; if(f.u!==u){f.u=u;f.a.src=u}
+      f.a.loop=p[2]; if(p[1]>0||f.a.currentTime>0)try{f.a.currentTime=p[1]}catch(e){}
+      f.quer=true; liga(f);
+    }else if(o==='para'){f.quer=false;if(f.a)f.a.pause()}
+    else if(o==='onde')return f.a?f.a.currentTime:0;
+    return 0;
+  },
+  mostra(s){mostra(JSON.parse(s))},
+  escreve(r,v){$('rotulo').textContent=r;const i=$('texto').querySelector('input');i.value=v;$('texto').classList.add('abre');i.focus();i.select()},
+};
+const faixas={}; let som=null, tocou=false;
+function liga(f){
+  if(!tocou||!f.quer||!f.a)return;
+  if(som&&!f.g)try{f.g=som.createGain();f.g.gain.value=f.v;som.createMediaElementSource(f.a).connect(f.g).connect(som.destination)}catch(e){f.a.volume=Math.min(1,f.v)}
+  f.a.play().catch(()=>{});
+}
+function acorda(){
+  if(!som)try{som=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  if(som&&som.state!=='running')som.resume();
+  if(!tocou){tocou=true;Object.values(faixas).forEach(liga)}
+}
+addEventListener('pointerdown',acorda,true); addEventListener('touchend',acorda,true); addEventListener('keydown',acorda,true);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){solta();Object.values(faixas).forEach(f=>f.a&&f.a.pause());if(fz.sumiu)fz.sumiu()}
+  else Object.values(faixas).forEach(liga);
+});
+/* ---------------- tamanho: o jogo fica no meio, as faixas dos lados são dos dedos */
+function mede(){
+  const w=innerWidth,h=innerHeight,k=Math.min(w/1280,h/720),c=$('canvas').style;
+  c.width=1280*k+'px';c.height=720*k+'px';c.left=(w-1280*k)/2+'px';c.top=(h-720*k)/2+'px';
+  H.style.setProperty('--h',Math.min(h,w*.6)/100+'px');
+  $('canto').classList.toggle('apertado',(w-1280*k)/2<h*.12);
+  arco(); casa();
+}
+addEventListener('resize',mede); addEventListener('orientationchange',()=>setTimeout(mede,250));
+function arco(){                            // os quatro botões menores em volta do grande
+  const h=parseFloat(H.style.getPropertyValue('--h'));
+  [186,152.5,119,85.5].forEach((g,i)=>{const a=g*Math.PI/180,s=$('b'+(i+1)).style;s.right=`calc(${(16-8-Math.cos(a)*28.5)*h}px + var(--d))`;s.bottom=(17-8+Math.sin(a)*28.5)*h+'px'});
+}
+/* ---------------- botões */
+const dedos=new Map(); let ele={};
+const manda=(t,b)=>{if(fz.tecla)fz.tecla(t,b)};
+function botao(e,qual){
+  e.addEventListener('pointerdown',v=>{v.preventDefault();const t=qual();if(!t)return;try{e.setPointerCapture(v.pointerId)}catch(_){}
+    dedos.set(v.pointerId,[t,e]);e.classList.add('baixo');if(navigator.vibrate)navigator.vibrate(9);if(typeof t==='function')t();else manda(t,true)});
+  for(const n of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,v=>larga(v.pointerId));
+}
+function larga(id){const d=dedos.get(id);if(!d)return;dedos.delete(id);d[1].classList.remove('baixo');if(typeof d[0]!=='function')manda(d[0],false)}
+function toca(t){manda(t,true);setTimeout(()=>manda(t,false),90)}
+const icone=(e,l,c)=>{e.style.backgroundPosition=`${c*20}% ${l/49*100}%`};
+for(let i=0;i<5;i++)botao($('b'+i),()=>ele.botoes&&ele.botoes[i]?ele.botoes[i][0]:'');
+for(const[i,t]of[['cima','Up'],['baixo','Down'],['esq','Left'],['dir','Right']])botao($(i),()=>t);
+botao($('volta'),()=>'Escape'); botao($('pausa'),()=>'Escape'); botao($('folha'),()=>()=>$('mochila').classList.add('abre'));
+icone($('volta').firstChild,26,1); icone($('folha').firstChild,0,4);
+function mostra(e){
+  ele=e; const b=e.botoes||[];
+  for(let i=0;i<5;i++){const n=$('b'+i),q=b[i];n.hidden=!q;if(!q)continue;icone(n.children[0],q[1],q[2]);n.children[1].textContent=q[3];n.classList.toggle('on',!!q[4])}
+  $('zona').style.display=$('base').style.display=e.vara?'':'none'; $('cruz').style.display=e.setas?'':'none';
+  $('volta').hidden=!e.volta; $('folha').hidden=!e.folha; $('pausa').hidden=!e.folha;
+  if(!e.folha)$('mochila').classList.remove('abre'); if(!e.vara)para();
+}
+/* a folha da mochila */
+const FOLHA=[[0,4,'Mochila','I'],[0,5,'Mapa','M'],[10,2,'Diário','J'],[12,5,'Calendário','C'],[10,1,'Coleção','K'],[40,3,'Caderno','L'],[25,1,'Painel','P'],[6,2,'Ajudante','Tab'],[26,5,'Arrumar','B'],[43,0,'Presente','F'],[43,4,'Cão no colo','X'],[24,4,'Dicas','H']];
+for(const[l,c,n,t]of FOLHA){const d=document.createElement('div'),i=document.createElement('i');icone(i,l,c);d.append(i,n);d.onclick=v=>{v.stopPropagation();$('mochila').classList.remove('abre');toca(t)};$('grade').append(d)}
+$('mochila').addEventListener('click',()=>$('mochila').classList.remove('abre'));
+/* ---------------- alavanca: nasce onde o dedo encosta */
+let dono=null,cx=0,cy=0;
+function casa(){const h=parseFloat(H.style.getPropertyValue('--h'))||4,s=$('base').style;s.left=`calc(${22*h}px + var(--e))`;s.top=innerHeight-24*h+'px'}
+function puxa(v){
+  const h=parseFloat(H.style.getPropertyValue('--h')),R=14*h;let x=(v.clientX-cx)/R,y=(v.clientY-cy)/R;const f=Math.hypot(x,y);
+  if(f>1){x/=f;y/=f} $('pino').style.transform=`translate(${x*R*.8}px,${y*R*.8}px)`; $('base').classList.toggle('corre',f>.78); if(fz.vara)fz.vara(x,y);
+}
+function para(){if(dono===null)return;dono=null;$('pino').style.transform='';$('base').classList.remove('corre');casa();if(fz.vara)fz.vara(0,0)}
+$('zona').addEventListener('pointerdown',v=>{if(dono!==null)return;v.preventDefault();dono=v.pointerId;try{$('zona').setPointerCapture(dono)}catch(_){}
+  const h=parseFloat(H.style.getPropertyValue('--h'));cx=Math.max(v.clientX,16*h);cy=Math.min(Math.max(v.clientY,16*h),innerHeight-16*h);$('base').style.left=cx+'px';$('base').style.top=cy+'px';puxa(v)});
+$('zona').addEventListener('pointermove',v=>{if(v.pointerId===dono)puxa(v)});
+for(const n of['pointerup','pointercancel','lostpointercapture'])$('zona').addEventListener(n,v=>{if(v.pointerId===dono)para()});
+function solta(){para();[...dedos.keys()].forEach(larga)}
+addEventListener('contextmenu',v=>v.preventDefault()); addEventListener('gesturestart',v=>v.preventDefault()); document.addEventListener('dblclick',v=>v.preventDefault());
+/* ---------------- escrever nome */
+$('texto').querySelector('form').addEventListener('submit',v=>{v.preventDefault();const i=v.target.querySelector('input');i.blur();$('texto').classList.remove('abre');if(fz.escreveu)fz.escreveu(i.value);$('canvas').focus();mede()});
+/* ---------------- fôlego do aparelho: se o jogo engasga, desenha com menos pontos (1280, 1024 ou 854 de largura) e estica na tela */
+let quadros_=0,ruins=0,degrau=0; const DEGRAUS=[[1280,720],[1024,576],[854,480]];
+(function conta(){quadros_++;requestAnimationFrame(conta)})();
+setInterval(()=>{const f=quadros_/3;quadros_=0; if(fz.conta)fz.conta.textContent=f.toFixed(0)+' q/s  '+DEGRAUS[degrau][0];
+  if(document.hidden||ele.modo!=='jogo'){ruins=0;return} ruins=f<27?ruins+1:0;
+  if(ruins>=3&&degrau<2&&!/[?&]fixo/.test(location.search)){ruins=0;degrau++;$('canvas').width=DEGRAUS[degrau][0];$('canvas').height=DEGRAUS[degrau][1];mede()}},3000);
+if(/[?&]fps/.test(location.search)){fz.conta=document.createElement('div');fz.conta.style.cssText='position:fixed;left:50%;top:2px;font:14px monospace;background:#000a;padding:1px 6px;z-index:8;pointer-events:none';document.body.append(fz.conta)}
+/* ---------------- abrir */
+if(fz.toque)document.body.classList.add('toque'); mostra({botoes:[]}); mede();
+const recado=t=>{$('recado').textContent=t};
+{ // o motor pergunta à placa, todo quadro, se o recorte (SCISSOR_TEST) está ligado, e espera ela acabar o desenho para ouvir. A página anota e responde na hora.
+  const P=window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype;
+  if(P){const{enable,disable,getParameter}=P,R=3089;
+    P.enable=function(k){if(k===R)this.recorte=true;enable.call(this,k)}; P.disable=function(k){if(k===R)this.recorte=false;disable.call(this,k)};
+    P.getParameter=function(k){return k===R?!!this.recorte:getParameter.call(this,k)}}
+}
+const CFG={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":76463316,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+{ // o motor vai comprimido (um quarto do tamanho) e abre aqui mesmo
+  const f0=window.fetch.bind(window);
+  if('DecompressionStream'in window)window.fetch=(u,o)=>String(u.url||u).split('?')[0].endsWith('index.wasm')?f0('index.wasm.gz',o).then(r=>{
+    if(!r.ok)return f0(u,o);
+    return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{status:200,headers:{'Content-Type':'application/wasm'}})}):f0(u,o);
+}
+const motor=new Engine(CFG), falta=Engine.getMissingFeatures({threads:false});
+$('abre').querySelector('button').onclick=()=>{
+  acorda(); $('abre').style.opacity=0;setTimeout(()=>$('abre').remove(),500);mede();$('canvas').focus();
+  if(!fz.toque)return;                      // nada aqui pode segurar o jogo: há navegador que nunca responde
+  const deita=()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}};
+  try{const p=H.requestFullscreen?H.requestFullscreen({navigationUI:'hide'}):H.webkitRequestFullscreen&&H.webkitRequestFullscreen();p&&p.then?p.then(deita,()=>{}):deita()}catch(_){}
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(_){}
+};
+if(falta.length)recado('Este navegador é antigo demais para o jogo. Atualize o Chrome ou o Safari e tente de novo.');
+else motor.startGame({canvas:$('canvas'),onProgress:(a,t)=>{const k=t>0?Math.min(a/t,1):0;$('cheio').style.width=k*94+'%';recado(k<.99?`Trazendo a fazenda… ${Math.round(a/1048576)} MB`:'Acordando os bichos…')}})
+  .then(()=>{$('abre').classList.add('pronto');recado('')},e=>{console.error(e);recado('Não abriu. Confira a internet e recarregue a página.')});
+</script>
+</body>
+</html>
+
