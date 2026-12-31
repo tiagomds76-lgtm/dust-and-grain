@@ -203,7 +203,7 @@ const recado=t=>{$('recado').textContent=t};
     P.enable=function(k){if(k===R)this.recorte=true;enable.call(this,k)}; P.disable=function(k){if(k===R)this.recorte=false;disable.call(this,k)};
     P.getParameter=function(k){return k===R?!!this.recorte:getParameter.call(this,k)}}
 }
-const CFG={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":76463316,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const CFG={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":75026036,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 { // o motor vai comprimido (um quarto do tamanho) e abre aqui mesmo
   const f0=window.fetch.bind(window);
   if('DecompressionStream'in window)window.fetch=(u,o)=>String(u.url||u).split('?')[0].endsWith('index.wasm')?f0('index.wasm.gz',o).then(r=>{
